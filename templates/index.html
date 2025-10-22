@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-8">
+    <form class="row g-2" method="get" action="{{ url_for('index') }}">
+      <div class="col-auto">
+        <select class="form-select" name="category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if c==selected_category %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+      </div>
+      <div class="col-auto">
+        <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-md-4 text-end">
+    <h5 class="mb-0">Balance: <span class="fw-bold">{{ "%.2f"|format(balance) }}</span></h5>
+    <small class="text-success">Income: {{ "%.2f"|format(income_total) }}</small>
+    <small class="text-danger ms-2">Expense: {{ "%.2f"|format(expense_total) }}</small>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+        <tr>
+          <td>{{ tx[0] }}</td>
+          <td>
+            {% if tx[1] == 'Income' %}
+              <span class="badge bg-success">Income</span>
+            {% else %}
+              <span class="badge bg-danger">Expense</span>
+            {% endif %}
+          </td>
+          <td>{{ "%.2f"|format(tx[2]) }}</td>
+          <td>{{ tx[3] }}</td>
+          <td>{{ tx[4] }}</td>
+          <td>{{ tx[5] or '—' }}</td>
+          <td>
+            <a href="{{ url_for('edit', id=tx[0]) }}" class="btn btn-sm btn-warning">Edit</a>
+            <a href="{{ url_for('delete', id=tx[0]) }}" class="btn btn-sm btn-danger"
+               onclick="return confirm('Delete this transaction?')">Delete</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-4">No transactions found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
